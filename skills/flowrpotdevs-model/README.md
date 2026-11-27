@@ -75,5 +75,4 @@ people with no reference image is in `references/brainstorm.md`; the part spec f
 
 ## Licence
 
-No licence has been chosen yet, so the owner keeps all rights. Ask before reusing or
-redistributing it.
+MIT: see `LICENSE`. Use, change and share it freely; keep the copyright notice.

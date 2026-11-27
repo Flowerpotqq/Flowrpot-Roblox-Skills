@@ -22,5 +22,4 @@ how to run it.
 
 ## Licence
 
-No licence has been chosen yet, so the owner keeps all rights. Ask before reusing or
-redistributing these skills.
+MIT: see [`LICENSE`](LICENSE). Use, change and share these skills freely; keep the copyright notice.

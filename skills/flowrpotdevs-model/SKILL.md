@@ -1,6 +1,7 @@
 ---
 name: flowrpotdevs-model
 description: Make Roblox "stud models" in the flowrpotdevs look - part-based creatures and props covered ALL OVER in small molded square studs in each face's own colour, with dark sockets, saturated eyes, armour plates, glow seams and fine dust - by script. Always starts from a reference image; with none, it brainstorms with the person through rounds of questions until they agree a concept card. Then it plans every part (size, position, colour hex), renders hero shots, a numbered exploded diagram with each part's hex and a board, and waits for an explicit yes before building studs all over, clip-checking every pose, rendering check sheets and a Roblox viewer place. Use whenever someone says stud model, studded, molded studs, studs all over, stud finish or "like the Anvilwing", or wants a part-based Roblox alien, pet, mount or boss made from a picture, description or rough idea, or re-studded, clip-checked, rendered or shown in Studio. Not for soft vinyl toys, classic 2-stud Part builds or sculpted realistic models.
+license: MIT (see LICENSE)
 ---
 
 # flowrpotdevs-model: molded stud models
