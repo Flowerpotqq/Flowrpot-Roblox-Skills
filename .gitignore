@@ -1,0 +1,5 @@
+LOCAL.md
+__pycache__/
+*.pyc
+out/
+dist/
