@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import colorsys
 import json
+import re
 import math
 from pathlib import Path
 
@@ -178,13 +179,21 @@ def build(plan: dict) -> dict:
                        "catchDegrees": j.get("open", 0), "startSeconds": j.get("start", 0), "durationSeconds": j.get("ease", 0),
                        "holdSeconds": j.get("hold", 0), "returnSeconds": j.get("ret", 0), "idleDegrees": j.get("idle", 0),
                        "idlePeriodSeconds": j.get("idlePeriod", 3.1), "idlePhaseDegrees": j.get("idlePhase", 0)})
+        for key in ("role", "side", "bone"):  # optional rig names for animation (rig.json); else read from part names
+            if j.get(key):
+                joints[-1][key] = j[key]
         mj = j.get("mirror") or twin_of.get(j["part"])
         if mj:
             pv = list(j["pivot"])
             ax = list(j["axis"])
-            joints.append({**joints[-1], "part": mj, "pivot": [-pv[0], pv[1], pv[2]],
-                           "axis": [ax[0], -ax[1], -ax[2]],
-                           "restDegrees": joints[-1]["restDegrees"], "catchDegrees": joints[-1]["catchDegrees"]})
+            twin = {**joints[-1], "part": mj, "pivot": [-pv[0], pv[1], pv[2]], "axis": [ax[0], -ax[1], -ax[2]],
+                    "restDegrees": joints[-1]["restDegrees"], "catchDegrees": joints[-1]["catchDegrees"]}
+            flip = {"L": "R", "R": "L"}
+            if twin.get("side") in flip:
+                twin["side"] = flip[twin["side"]]
+            if twin.get("bone"):
+                twin["bone"] = re.sub(r"\.(L|R)\b", lambda m_: "." + flip[m_.group(1)], twin["bone"])
+            joints.append(twin)
     spec = {"specVersion": 3, "species": plan["name"], "designStatus": "plan blockout (no studs yet)",
             "parts": parts, "joints": joints, "effects": [], "plannedHeightStuds": plan.get("heightStuds")}
     sk.order_parents(spec)

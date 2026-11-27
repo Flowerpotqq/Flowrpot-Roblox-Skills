@@ -100,6 +100,14 @@ diamonds in the side view almost always has the wrong sign.
 | `start`, `ease`, `hold`, `ret` | Reveal timing in seconds: when it starts, how long it takes to open, how long it holds, how long it takes to return |
 | `idle`, `idlePeriod`, `idlePhase` | Idle sway: amplitude in degrees, period in seconds (default 3.1), phase in degrees |
 | `mirror` | The twin part's id, if the planner should not infer it from a mirrored part |
+| `role`, `side`, `bone` | Optional names for the animation rig. Leave them out when the part names say it ("Fore upper leg L" is a leg on the left). A mirrored joint gets the other side and the bone name with `.L` and `.R` swapped |
+
+**Joint everything that should move, not only what the reveal moves.** An animation can only turn
+a part that has a joint. Give legs a hip and a knee, the neck one joint per segment with the head
+under it, the jaw a hinge, each eye a lid if it should blink, and the tail one joint per link,
+each a child of the one before. A joint the reveal does not use has `rest` = `open` = 0. The
+"Rig for animation" section of `plan.md` lists the movable-looking parts that still have no
+joint. The rules and the `rig.json` format are in `references/rig.md`.
 
 A joint on a mirrored part is mirrored too: pivot x flipped, axis `(ax, -ay, -az)`, the same
 angles, so both sides move as a pair.
@@ -121,6 +129,7 @@ them: anything behind the hinge swings into the body as it folds. Tilting the ax
 | `renders/hero.png`, `hero_open.png` | The three-quarter shot to show first |
 | `renders/palette.png` | The plan's colours with their names and hexes |
 | `model.json` | The blockout part spec. Stage 2 starts from this file |
+| `rig.json` | The bones for animation: one per joint, with role, side, chain, pivot, axis and angles, the reveal and idle as clips, and the movable-looking parts that have no joint (`references/rig.md`) |
 
 Fix the plan until there are no floating parts and the board matches the references, then show
 the hero shots, the exploded view, the board and plan.md, and ask the person whether the plan

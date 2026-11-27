@@ -21,6 +21,7 @@ import colorsys
 import copy
 import json
 import math
+import re
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
@@ -967,3 +968,185 @@ def style_dict(st: Style) -> dict:
     d = asdict(st)
     d.update(width=st.width, relief=st.relief, margin=st.margin)
     return d
+
+
+# --------------------------------------------------------------------------- rig for animation
+# Every model carries its rig as data (rig.json), so an animation tool can move any model
+# without knowing it: find bones by role and side, turn each about its axis.
+
+ROLE_WORDS = (  # first role whose word starts a word of the name wins; order matters
+    ("eyelid", ("eyelid", "lid", "blink")),
+    ("jaw", ("jaw", "mandible")),
+    ("eye", ("eye", "pupil", "iris")),
+    ("wing", ("wing",)),
+    ("tail", ("tail",)),
+    ("neck", ("neck",)),
+    ("head", ("head", "skull", "snout", "muzzle", "crest", "horn")),
+    ("leg", ("leg", "thigh", "shin", "knee", "hip", "foot", "feet", "paw", "hoof", "ankle", "toe")),
+    ("arm", ("arm", "forearm", "shoulder", "elbow", "hand", "wrist", "finger")),
+    ("ear", ("ear",)),
+    ("fin", ("fin", "flipper")),
+    ("antenna", ("antenna", "feeler")),
+)
+RIDE_ALONG = ("plate", "shield", "glow", "seam", "spike", "scale", "stud", "band", "trim")  # decor that rides on a limb
+MOVABLE_ROLES = ("leg", "arm", "neck", "head", "jaw", "eyelid", "ear", "tail", "wing", "fin", "antenna")
+
+
+def name_words(name: str) -> list:
+    return [w for w in re.split(r"[^a-z0-9]+", name.lower()) if w]
+
+
+def role_of(name: str) -> str:
+    ws = name_words(name)
+    for role, keys in ROLE_WORDS:
+        if any(w.startswith(k) for w in ws for k in keys):
+            return role
+    return "body"
+
+
+def side_of(name: str, x: float = 0.0) -> str:
+    ws = name_words(name)
+    if "l" in ws or "left" in ws:
+        return "L"
+    if "r" in ws or "right" in ws:
+        return "R"
+    return "L" if x > 0.05 else ("R" if x < -0.05 else "")
+
+
+def rig_manifest(spec: dict, rig: "Rig | None" = None) -> dict:
+    """The model's rig as plain data: one bone per joint plus Root, each with its role, side,
+    parent, pivot, axis, angles and the parts it carries; the reveal and idle as clips; and the
+    parts that look movable (legs, neck, head ...) but have no joint yet."""
+    rig = rig or Rig(spec)
+    by = rig.by_id
+    mats = rig.posed({})
+    lo, hi = rig.bounds(mats)
+    group = {p["id"]: rig.driver(p["id"]) or "root" for p in spec["parts"]}
+
+    def depth(pid):
+        d, p = 0, by[pid]
+        while p.get("parent"):
+            p = by[p["parent"]]
+            d += 1
+        return d
+
+    info = {}
+    for jid, j in rig.joints.items():
+        par = by[jid].get("parent")
+        pgrp = group[par] if par else "root"
+        members = [p for p in spec["parts"] if group[p["id"]] == jid]
+        role = j.get("role")
+        if not role:
+            role = role_of(by[jid]["name"])
+            if role == "body":
+                votes = {}
+                for p in members:
+                    r = role_of(p["name"])
+                    if r != "body":
+                        votes[r] = votes.get(r, 0) + 1
+                role = max(votes, key=votes.get) if votes else "body"
+        info[jid] = {"role": role, "side": j.get("side") or side_of(by[jid]["name"], float(j["pivot"][0])),
+                     "parentGroup": pgrp, "depth": depth(jid), "members": members}
+    # chains: bones of one role and side linked parent to child (hip -> knee -> ankle, neck 1 -> 2 -> 3).
+    # Names: Role[chain][.Side][.segment], chains numbered front to back, unless the joint names its bone
+    # ("bone" in the plan). Each bone also carries "chain" and "segment" for code that walks a chain.
+    def key_of(jid):
+        return info[jid]["role"], info[jid]["side"]
+
+    roots = {}
+    for jid in info:
+        par = info[jid]["parentGroup"]
+        if par == "root" or key_of(par) != key_of(jid):
+            roots.setdefault(key_of(jid), []).append(jid)
+    kids = {}
+    for jid in info:
+        kids.setdefault(info[jid]["parentGroup"], []).append(jid)
+    names = {"root": "Root"}
+    for (role, side), rs in roots.items():
+        rs.sort(key=lambda k: (-float(rig.joints[k]["pivot"][2]), -float(rig.joints[k]["pivot"][1]), _num(k)))
+        chains = []
+        for r0 in rs:
+            seq, stack = [], [r0]
+            while stack:
+                cur = stack.pop(0)
+                seq.append(cur)
+                stack += sorted((c for c in kids.get(cur, []) if key_of(c) == (role, side)), key=_num)
+            chains.append(seq)
+        for c, seq in enumerate(chains, 1):
+            for s, jid in enumerate(seq, 1):
+                auto = (role.capitalize() + (str(c) if len(chains) > 1 else "") + (f".{side}" if side else "")
+                        + (f".{s}" if len(seq) > 1 else ""))
+                names[jid] = rig.joints[jid].get("bone") or auto
+                info[jid]["chain"], info[jid]["segment"] = c, s
+    seen = {}
+    for k in list(names):
+        seen[names[k]] = seen.get(names[k], 0) + 1
+        if seen[names[k]] > 1:
+            names[k] = f"{names[k]}~{seen[names[k]]}"
+
+    def vec(a):
+        return [round(float(x), 4) for x in a]
+
+    bones = [{"name": "Root", "role": "root", "side": "", "chain": 0, "segment": 0, "joint": None, "parent": None,
+              "pivot": vec([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]), "axis": [0.0, 1.0, 0.0],
+              "parts": [p["id"] for p in spec["parts"] if group[p["id"]] == "root"]}]
+    order = sorted(info, key=lambda k: (info[k]["depth"], _num(k)))
+    for jid in order:
+        j, d = rig.joints[jid], info[jid]
+        ax = np.asarray(j["axis"], float)
+        ax = ax / (np.linalg.norm(ax) or 1.0)
+        bones.append({"name": names[jid], "role": d["role"], "side": d["side"], "chain": d["chain"], "segment": d["segment"],
+                      "joint": jid,
+                      "jointPartName": by[jid]["name"], "parent": names[d["parentGroup"]],
+                      "pivot": vec(j["pivot"]), "axis": vec(ax),
+                      "restDegrees": float(j.get("restDegrees", 0.0)), "openDegrees": float(j.get("catchDegrees", 0.0)),
+                      "parts": [p["id"] for p in d["members"]]})
+    pairs = {}
+    for b in bones[1:]:
+        if b["side"] in ("L", "R"):
+            other = "R" if b["side"] == "L" else "L"
+            twin = next((c["name"] for c in bones if c["role"] == b["role"] and c["side"] == other
+                         and c["chain"] == b["chain"] and c["segment"] == b["segment"]), None)
+            if twin:
+                pairs[b["name"]] = twin
+    for b in bones:
+        b["mirror"] = pairs.get(b["name"])
+    # clips: the reveal as keys (smoothstep between keys), the idle as sines
+    reveal, idle = {}, {}
+    for jid in order:
+        j = rig.joints[jid]
+        a0, a1 = float(j.get("restDegrees", 0.0)), float(j.get("catchDegrees", 0.0))
+        s, e, h, r = (float(j.get(k, 0.0)) for k in ("startSeconds", "durationSeconds", "holdSeconds", "returnSeconds"))
+        if a0 != a1:
+            reveal[names[jid]] = [[0.0, a0], [s, a0], [s + e, a1], [s + e + h, a1], [s + e + h + r, a0]]
+        if j.get("idleDegrees") and j.get("idlePeriodSeconds"):
+            idle[names[jid]] = {"base": a0, "amplitude": float(j["idleDegrees"]),
+                                "periodSeconds": float(j["idlePeriodSeconds"]), "phaseDegrees": float(j.get("idlePhaseDegrees", 0.0))}
+    not_jointed = {}
+    for p in spec["parts"]:
+        if group[p["id"]] != "root":
+            continue
+        r = role_of(p["name"])
+        rides = any(w.startswith(k) for w in name_words(p["name"]) for k in RIDE_ALONG)
+        if r in MOVABLE_ROLES and not rides and p.get("material") != "Neon":
+            not_jointed.setdefault(r, []).append(p["name"])
+    moving = ", ".join(b["name"] for b in bones[1:]) or "none"
+    todo = "; ".join(f"{r} ({len(v)} parts)" for r, v in not_jointed.items())
+    return {
+        "format": "flowrpot-rig/1",
+        "model": spec.get("species") or spec.get("name") or "model",
+        "coordinates": "Roblox studs: +Y up, +Z the model's front, +X the model's left. Pivots and axes are in the as-built pose",
+        "rotation": "A bone turns about its axis through its pivot, in degrees by the right-hand rule, measured from the "
+                    "as-built pose (0). Children turn with their parent. restDegrees is the pose the game shows",
+        "bones": bones,
+        "clips": {"reveal": {"interpolation": "smoothstep between keys", "seconds": rig.reveal_end(), "tracks": reveal},
+                  "idle": {"interpolation": "sine: base + amplitude * sin(2 pi t / period + phase)", "tracks": idle}},
+        "notJointed": not_jointed,
+        "summary": f"{len(bones) - 1} moving bones under Root: {moving}." + (f" Movable-looking parts with no joint yet: {todo}." if todo else ""),
+    }
+
+
+def write_rig(spec: dict, path, rig: "Rig | None" = None) -> dict:
+    m = rig_manifest(spec, rig)
+    Path(path).write_text(json.dumps(m, indent=1), encoding="utf-8", newline="\n")
+    return m

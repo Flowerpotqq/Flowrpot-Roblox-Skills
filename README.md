@@ -5,7 +5,7 @@ no uploads.
 
 | Skill | What it makes |
 |---|---|
-| [`flowrpotdevs-model`](skills/flowrpotdevs-model/) | Roblox **stud models**: part-based creatures and props covered all over in small molded square studs, each in its face's own colour, with smooth eyes, sockets, glow seams and a light dust effect. It always starts from a reference image (or brainstorms one with you), shows hero shots, a numbered exploded diagram with every part's colour hex and a board, and builds only after your explicit yes |
+| [`flowrpotdevs-model`](skills/flowrpotdevs-model/) | Roblox **stud models**: part-based creatures and props covered all over in small molded square studs, each in its face's own colour, with smooth eyes, sockets, glow seams and a light dust effect. It always starts from a reference image (or brainstorms one with you), shows hero shots, a numbered exploded diagram with every part's colour hex and a board, and builds only after your explicit yes. It can also turn a model into **high-resolution voxel art** painted cube by cube, and every model carries its **rig as data** (`rig.json`, a Blender armature) for animation |
 
 ## Install
 

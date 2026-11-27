@@ -12,6 +12,10 @@ Roblox units (studs), +Y up, +Z is the model's front. One JSON object:
 }
 ```
 
+A top-level `"voxel"` block, for example `{"studs": true, "veins": true}`, sets the voxel look for
+this model (`references/voxel.md`). A part's own `"voxel": {"category": ..., "kind": ...}`
+overrides how the voxel look reads its name.
+
 Any other top-level keys are kept as they are. The tool adds `studFinish` (the stud report),
 `dust` (the dust block), `flowrpotModel` (the style used) and refreshes `partCount`,
 `triangleCount` and `uniqueInstanceIds`.
@@ -46,6 +50,7 @@ Any other top-level keys are kept as they are. The tool adds `studFinish` (the s
 | `catchDegrees` | Angle in the open pose (the reveal's peak) |
 | `startSeconds`, `durationSeconds`, `holdSeconds`, `returnSeconds` | Reveal timing: ease from rest to open (smoothstep), hold, ease back |
 | `idleDegrees`, `idlePeriodSeconds`, `idlePhaseDegrees` | Idle sway: rest + idle * sin(2 pi t / period + phase) |
+| `role`, `side`, `bone` | Optional rig names for animation (`rig.json`): the bone's role (leg, neck, wing ...), side (L, R) and name. Read from the part names when absent (`references/rig.md`) |
 
 A part's posed matrix = (parent's delta * own rotation about the pivot) * rest. Missing timing
 keys count as 0, so a joint with only `catchDegrees` jumps to open at t = 0.

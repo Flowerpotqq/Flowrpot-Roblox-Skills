@@ -12,6 +12,12 @@ Before a build (references first):
     python flowrpot_model.py plan PLAN.json --out OUT         blockout + plan.md + hero + exploded + board
     python flowrpot_model.py explode MODEL.json               exploded diagram of any part spec
 
+The voxel detail look (high-resolution voxel art, painted cube by cube; needs scipy):
+    python flowrpot_model.py voxel MODEL.json --out OUT       voxels + Blender scene + renders
+    python flowrpot_model.py voxel MODEL.json --out OUT --ab  A (no studs) and B (voxel studs) side by side
+
+plan, stud and voxel also write rig.json: the model's bones for animation (references/rig.md).
+
 Options for stud/all: --pitch P (default: height / 34, kept in 0.2..0.5), --fine (half-size studs
 on facets too small for a full one; off by default), --smooth-rims (thin plates keep their edge
 faces smooth; off by default), --step S (motion sweep step, 0.01 s), --keep-studs (do not strip first),
@@ -102,6 +108,8 @@ def cmd_stud(a) -> Path:
            "partsWithoutStuds": [f"{p['id']} {p['name']}" for p in spec["parts"] if p["id"] not in report["perPart"]],
            "triangles": spec["triangleCount"]}
     (out / "stud_report.json").write_text(json.dumps(rep, indent=1), encoding="utf8")
+    man = sk.write_rig(spec, out / "rig.json")
+    print("rig.json: " + man["summary"])
     print(f"wrote {out / 'model.json'} ({spec['triangleCount']} triangles) in {time.time() - t0:.0f} s")
     return out / "model.json"
 
@@ -405,6 +413,20 @@ def explode_views(spec, out: Path, blender_arg=None, size=1200, spread=0.75, ext
     return out / "exploded.png"
 
 
+def rig_markdown(man: dict) -> str:
+    rows = ["\n## Rig for animation\n",
+            "Every joint is a bone in `rig.json`. An animation turns a bone about its axis through its pivot, in degrees "
+            "from the as-built pose; children turn with their parent.\n",
+            "| Bone | Role | Side | Parent | Pivot | Axis | Rest | Open | Mirror | Parts |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for b in man["bones"]:
+        rows.append(f"| {b['name']} | {b['role']} | {b['side'] or '-'} | {b['parent'] or '-'} | {b['pivot']} | {b['axis']} | "
+                    f"{b.get('restDegrees', 0):g} | {b.get('openDegrees', 0):g} | {b.get('mirror') or '-'} | {len(b['parts'])} |")
+    if man["notJointed"]:
+        rows.append("\nMovable-looking parts with no joint (an animation cannot move them):\n")
+        rows += [f"- {r}: {', '.join(v)}" for r, v in man["notJointed"].items()]
+    return "\n".join(rows) + "\n"
+
+
 def cmd_palette(a):
     import planner as pl
     out = Path(a.out or "palette.png")
@@ -448,7 +470,14 @@ def cmd_plan(a):
     checks.append(f"- Stud preview at pitch {st.pitch}: " + (
         f"{len(bare)} parts that should carry studs are too thin for two and will stay smooth "
         f"(thicken them, or accept them smooth): {', '.join(bare)}" if bare else "every part that should carry studs fits them"))
-    (out / "plan.md").write_text(pl.plan_markdown(plan, spec) + "\n## Checks\n\n" + "\n".join(checks) + "\n", encoding="utf8")
+    # Rig for animation: every joint becomes a bone in rig.json; parts that look movable but have no
+    # joint are listed, because an animation cannot move them without a rebuild.
+    man = sk.write_rig(spec, out / "rig.json", rig)
+    checks.append("- Rig for animation (`rig.json`): " + man["summary"] + (
+        " Give each a joint in the plan (rest = open = 0 if the reveal should not move it) before the build."
+        if man["notJointed"] else ""))
+    (out / "plan.md").write_text(pl.plan_markdown(plan, spec) + "\n## Checks\n\n" + "\n".join(checks) + "\n"
+                                 + rig_markdown(man), encoding="utf8")
     print("\n".join(checks))
     poses = {"rest": pose_scene(spec, rig, rest)}
     views = [{"name": "hero", "pose": "rest", "az": 32, "el": 12, "lens": 60, "fill": True, "zoom": 1.3},
@@ -507,6 +536,49 @@ def cmd_explode(a):
 # --------------------------------------------------------------------------- main
 
 
+# --------------------------------------------------------------------------- voxel look
+
+
+def blender_script(script: str, script_args: list, log_path: Path, blender_arg=None, factory=True) -> str:
+    blender = find_tool("blender", blender_arg)
+    if not blender:
+        sys.exit("Blender not found: pass --blender, set BLENDER, or write its path in LOCAL.md (see LOCAL.template.md)")
+    cmd = [blender, "--background"] + (["--factory-startup"] if factory else []) + ["--python", str(HERE / script), "--"]
+    r = subprocess.run(cmd + [str(x) for x in script_args], capture_output=True, text=True)
+    log = (r.stdout or "") + (r.stderr or "")
+    log_path.write_text(log, encoding="utf8")
+    m = re.search(r"^SAVED (.+)$", log, re.M)
+    if not m:
+        print(log[-3000:])
+        sys.exit(f"Blender ({script}) failed; see {log_path}")
+    return m.group(1).strip()
+
+
+def cmd_voxel(a):
+    """Voxel detail look: voxel.py (cubes, paint, clip check), then voxel_blend.py (scene, renders)."""
+    import voxel as vx
+    out = Path(a.out)
+    if a.ab:
+        variants = [(out / "A-plain", False, "A: no studs"), (out / "B-studs", True, "B: voxel studs")]
+    else:
+        variants = [(out, a.studs, "")]
+    blends, stats = [], None
+    for od, studs, lab in variants:
+        print(f"== voxel{' ' + lab if lab else ''} -> {od}")
+        stats = vx.build(a.model, od, a.vox, a.round, a.seed, studs, a.teeth, a.veins, a.glow_hex)
+        if a.no_blend:
+            continue
+        extra = (["--no-render"] if a.no_render else []) + ([f"--views={a.views}"] if a.views else [])
+        blend = blender_script("voxel_blend.py", [od] + extra, od / "blender.log", a.blender)
+        print("blend", blend)
+        blends.append((blend, lab))
+    if a.ab and len(blends) == 2:
+        ab = out / f"{stats['model']}-voxel-AB.blend"
+        saved = blender_script("voxel_compare.py", [blends[0][0], blends[1][0], ab, blends[0][1], blends[1][1]],
+                               out / "compare.log", a.blender)
+        print("compare", saved)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -546,6 +618,21 @@ def main(argv=None):
     s.add_argument("--blender")
     s.add_argument("--size", type=int, default=1200)
     s.add_argument("--spread", type=float, default=0.75)
+    s = sub.add_parser("voxel", help="the voxel detail look: cubes painted in layers, Blender scene and renders")
+    s.add_argument("model")
+    s.add_argument("--out", required=True)
+    s.add_argument("--blender")
+    s.add_argument("--vox", type=float, help="cube size in studs (default 0.2: about 80 cubes on a 16-stud model)")
+    s.add_argument("--round", type=float, help="rounding of body masses, in cubes (default 1.4; 0 = boxy)")
+    s.add_argument("--seed", type=int, help="speckle seed (default 7)")
+    s.add_argument("--studs", action="store_true", default=None, help="raise 2x2-cube studs on the hide and plates")
+    s.add_argument("--ab", action="store_true", help="build A (no studs) and B (voxel studs) and one .blend with both")
+    s.add_argument("--veins", action="store_true", default=None, help="dark veins on wing membranes, from the knuckle")
+    s.add_argument("--no-teeth", action="store_false", dest="teeth", default=None, help="skip the tooth blocks and gum")
+    s.add_argument("--glow-hex", help="glow spill colour (default: the glow colour with the most cubes)")
+    s.add_argument("--no-blend", action="store_true", help="voxels, stats and clip check only")
+    s.add_argument("--no-render", action="store_true", help="save the .blend without rendering")
+    s.add_argument("--views", help="comma list of views to render: hero_open,hero_rest,side_open,back_open,face,face_closed")
     a = ap.parse_args(argv)
     # Blender runs in its own working folder, so a relative path would land its renders there
     # (a relative plan.json once wrote them to C:\plan-out). Make every path absolute first.
@@ -554,8 +641,8 @@ def main(argv=None):
             setattr(a, key, str(Path(getattr(a, key)).resolve()))
     if getattr(a, "images", None):
         a.images = [str(Path(p).resolve()) for p in a.images]
-    if a.cmd in ("palette", "grid", "plan", "explode"):
-        {"palette": cmd_palette, "grid": cmd_grid, "plan": cmd_plan, "explode": cmd_explode}[a.cmd](a)
+    if a.cmd in ("palette", "grid", "plan", "explode", "voxel"):
+        {"palette": cmd_palette, "grid": cmd_grid, "plan": cmd_plan, "explode": cmd_explode, "voxel": cmd_voxel}[a.cmd](a)
         return
     if a.cmd == "stud":
         if not a.out:

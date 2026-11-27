@@ -1,13 +1,13 @@
 ---
 name: flowrpotdevs-model
-description: Make Roblox "stud models" in the flowrpotdevs look - part-based creatures and props covered ALL OVER in small molded square studs in each face's own colour, with dark sockets, saturated eyes, armour plates, glow seams and fine dust - by script. Always starts from a reference image; with none, it brainstorms with the person through rounds of questions until they agree a concept card. Then it plans every part (size, position, colour hex), renders hero shots, a numbered exploded diagram with each part's hex and a board, and waits for an explicit yes before building studs all over, clip-checking every pose, rendering check sheets and a Roblox viewer place. Use whenever someone says stud model, studded, molded studs, studs all over, stud finish or "like the Anvilwing", or wants a part-based Roblox alien, pet, mount or boss made from a picture, description or rough idea, or re-studded, clip-checked, rendered or shown in Studio. Not for soft vinyl toys, classic 2-stud Part builds or sculpted realistic models.
+description: Make Roblox "stud models" in the flowrpotdevs look - part-based creatures and props covered ALL OVER in small molded square studs in each face's own colour, with saturated eyes, plates, glow seams and dust - or turn one into high-resolution voxel art painted cube by cube, by script. Starts from a reference image, or a concept card agreed through questions; plans every part (size, position, hex) with hero shots and a numbered exploded diagram, and waits for an explicit yes before building, clip-checking every pose, rendering and making a Roblox viewer place. Every model carries its rig as data (rig.json, a Blender armature) for animation. Use whenever someone says stud model, studded, studs all over, voxel look, voxel detail or "like the Anvilwing", or wants a part-based Roblox alien, pet, mount or boss made from a picture, description or idea, or re-studded, voxelised, rigged, clip-checked, rendered or shown in Studio. Not for soft vinyl toys, classic 2-stud Part builds or sculpted realistic models.
 license: MIT (see LICENSE)
 ---
 
 # flowrpotdevs-model: molded stud models
 
-> **First time on this machine?** Needs Python 3.10+ with numpy and Pillow. Renders need Blender
-> 4.2 or newer (tested on 5.2); the Roblox place needs Rojo (StyLua optional). Paths come from
+> **First time on this machine?** Needs Python 3.10+ with numpy and Pillow (and scipy for the voxel
+> look). Renders need Blender 4.2 or newer (tested on 5.2); the Roblox place needs Rojo (StyLua optional). Paths come from
 > `--blender` / `--rojo`, the `BLENDER` / `ROJO` / `STYLUA` env vars, `LOCAL.md` here (copy
 > `LOCAL.template.md`), PATH, then the standard Blender install folders.
 
@@ -42,7 +42,9 @@ python scripts/flowrpot_model.py all   <plan-out/model.json> --out <work folder>
 | Build | `check OUT/model.json` | `OUT/clip_report.json`; PASS, or FAIL with every pair that clips and the pose |
 | Build | `render OUT/model.json` | `OUT/renders/sheet.png` (game camera, front, side, back, open pose), `phone.png` (64 px creature, 100 px face) |
 | Build | `roblox OUT/model.json` | `OUT/roblox/` Rojo project and `<Name>-Viewer.rbxl`: every part as an exact mesh, the reveal and the dust |
+| Voxel look | `voxel MODEL.json --out OUT [--ab]` | High-resolution voxel art painted in layers: `OUT/<Name>-voxel.blend` (an armature, one mesh per bone), renders, `clip_report.json`, `rig.json`. `--ab` builds A (no studs) and B (voxel studs) side by side in one `.blend` |
 
+`plan`, `stud` and `voxel` also write `rig.json`, the model's bones for animation (below).
 `all` runs stud, check, render and roblox in order. Build options: `--pitch P` fixes the grid
 (default: model height / 34, kept within 0.2-0.5 studs); `--fine` adds half-size studs on facets
 too small for a full one (off: a reviewer read them as noise); `--smooth-rims` keeps the edge faces
@@ -91,7 +93,10 @@ renders in about two minutes; `stud` on a 15-stud model takes about a minute.
    `mirror`. Moving parts get a joint: pivot, axis, rest angle, open angle and timing. Build the
    model in the pose that is easiest to write (wings open) and use the rest angle to fold it.
    A small generator script (loops for spikes, tail links and wing fingers) is easier to keep
-   right than a long hand-written file.
+   right than a long hand-written file. **Joint every part that should ever move**, not only what
+   the reveal moves: hips and knees, each neck segment with the head under it, the jaw, eyelids
+   for a blink, each tail link. A joint the reveal does not use has `rest` = `open` = 0. An
+   animation can only turn what has a joint (`references/rig.md`).
 5. **Run `plan` and read everything it gives back:**
    - `plan.md` ends with checks. A floating part (touching nothing) is a mistake in a position.
      Compare the rest size with the target size, and with earlier versions of the model. The stud
@@ -142,6 +147,47 @@ renders in about two minutes; `stud` on a 15-stud model takes about a minute.
 6. **Show the person** the sheet, the phone check and the Studio view before starting the next
    model. Report where the build differs from the approved plan and from the references.
 
+## The voxel detail look
+
+A second look for the same part models: high-resolution voxel art, about 80 cubes tall at 0.2
+studs a cube, with every cube painted in layers. The layers:
+- hue-shifted tone ramps from light and cavity, and speckle;
+- scales, bands, rims and bright tips with rings;
+- glow cores and glow spill, rendered with bloom;
+- teeth built as blocks.
+
+It came from the creator asking for "more layers to the definition of this model" and pointing
+at a reference video of voxel creatures.
+
+1. Start from the approved part model (a plan blockout or a studded build: its studs are stripped).
+2. Run `voxel MODEL.json --out OUT --ab`. Show the person the side-by-side `.blend` and let them
+   pick A (no studs) or B (voxel studs).
+3. Look at `face` and `face_closed` up close: teeth are blocks on the lip line with sockets in the
+   other jaw, never a painted band. Read `clip_report.json`: single cubes at the start of a fold
+   are grid rounding; anything deeper than 0.4 studs is a real clash.
+4. Keep the chosen settings as a `"voxel"` block in `model.json`, so the next build repeats them.
+
+Every step, number and name rule is in `references/voxel.md`. Not built yet: a low-poly bake for
+Roblox (about 48,000 raw triangles is far too many for one model on a phone).
+
+## Animation-ready: the rig as data
+
+Every model carries its rig as data, so an animation tool can move any model without knowing it:
+
+- **`rig.json`** has one bone per joint plus `Root`. Each bone has its role (wing, jaw, leg, neck,
+  tail, eyelid ...), side, chain and segment (`Leg1.L.2` is the front left knee), parent, pivot,
+  axis and angles, its mirror twin, and the parts it moves. The reveal is stored as keys and the
+  idle as sines.
+- **`notJointed`** lists the movable-looking parts no joint drives yet. Fix those in the plan
+  before the build.
+- **The voxel `.blend`** has an armature built from the same data. Each bone's Y axis is its joint
+  axis, each mesh is weighted 1.0 to its bone, and the reveal and idle are actions on the
+  armature.
+- **An animation tool** picks bones by role and side and turns them about their axes. It never
+  needs a model's part ids.
+
+The contract, the role words and how to plan joints are in `references/rig.md`.
+
 ## Rules of the look
 
 The numbers behind each rule, and the reviews they came from, are in `references/look.md`.
@@ -181,6 +227,8 @@ The numbers behind each rule, and the reviews they came from, are in `references
 - `check` says PASS, or every listed contact is explained and accepted by the person.
 - You looked at `sheet.png` and `phone.png`, and a critic round ran on them.
 - In Studio: N exact meshes and 0 box stand-ins, and the model faces the spawn.
+- `rig.json` lists a bone for everything that should move, and its `notJointed` list is empty or
+  every entry is meant to stay still.
 - Report the triangle count. Each stud adds 12 triangles (the Anvilwing went from 7,092 to about
   39,600), and many studded models on one screen cost a phone more than one hero model.
 
@@ -199,13 +247,18 @@ The numbers behind each rule, and the reviews they came from, are in `references
 
 | Path | What it is |
 |---|---|
-| `scripts/flowrpot_model.py` | The command line: palette, grid, plan, explode, stud, check, render, roblox, all |
+| `scripts/flowrpot_model.py` | The command line: palette, grid, plan, explode, stud, check, render, roblox, all, voxel |
 | `scripts/planner.py` | Plan stage: palette extraction, the stud grid, plan.json to blockout (box, wedge, octagon, prism, cylinder, taper, spike; mirror twins), plan.md, floating-part check, exploded layout and labels |
-| `scripts/studkit.py` | The library: load and strip, the rig and poses, stud sites, studs all over, motion sweep, clip check, dust, restyle helpers |
+| `scripts/studkit.py` | The library: load and strip, the rig and poses, stud sites, studs all over, motion sweep, clip check, dust, restyle helpers, and `rig_manifest` (rig.json) |
+| `scripts/voxel.py` | The voxel look: voxelise per moving group, round, rims and grooves, teeth, paint layers, clip check |
+| `scripts/voxel_blend.py` | Blender script for the voxel look: armature, one mesh per bone, reveal and idle actions, bloom, renders |
+| `scripts/voxel_compare.py` | Blender script that puts two voxel builds side by side under an orthographic camera |
 | `scripts/render_blender.py` | Blender script the renders run (flat shaded, studio light, floor, ortho exploded view) |
 | `assets/roblox/` | Rojo project template and the viewer client script |
 | `references/plan.md` | The plan.json format, the breakdown checklist and a worked example |
 | `references/brainstorm.md` | No reference image: the question rounds, the concept card and how it feeds the plan |
 | `references/look.md` | Every number of the look and the review lessons behind it |
+| `references/voxel.md` | The voxel detail look: each step and layer with its numbers, the teeth rule, the clip check, the Blender scene, the name rules, measurements |
+| `references/rig.md` | The rig as data for animation: `rig.json`, bone names, roles, chains, and how to plan joints |
 | `references/spec.md` | The model.json part spec format |
 | `references/restyle.md` | Writing a restyle pass with the helpers |
