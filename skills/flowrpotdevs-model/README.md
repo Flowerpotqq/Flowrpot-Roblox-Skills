@@ -19,6 +19,21 @@ How a model is made, with your yes between each step:
 4. **The build.** Studs all over by script, a clip check of every pose, check renders in Blender,
    a critic round, and a Roblox viewer place.
 
+## Starting prompt
+
+Paste this into Claude Code, then replace the last line with your idea, or attach a picture:
+
+```
+Install the flowrpotdevs-model skill from https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills:
+copy skills/flowrpotdevs-model into ~/.claude/skills/. Check that I have Python 3.10+ with numpy,
+Pillow and scipy, and Blender 4.2 or newer, and tell me anything that is missing before you install it.
+Then use the skill to make me a stud model. Start from my reference image, or brainstorm a concept
+card with me if I have none, and show me the plan, hero shots and exploded diagram before you build.
+My model: [describe your creature, pet or prop, or attach a reference image]
+```
+
+Want the voxel look? Add "then turn it into the voxel detail look" to the last line.
+
 ## Install
 
 Copy this folder into your skills folder:
