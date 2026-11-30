@@ -6,6 +6,8 @@ license: MIT (see LICENSE)
 
 # flowrpotdevs-model: molded stud models
 
+> **Version 1.1** (2026-11-29): the voxel detail look and the rig as data for animation.
+>
 > **First time on this machine?** Needs Python 3.10+ with numpy and Pillow (and scipy for the voxel
 > look). Renders need Blender 4.2 or newer (tested on 5.2); the Roblox place needs Rojo (StyLua optional). Paths come from
 > `--blender` / `--rojo`, the `BLENDER` / `ROJO` / `STYLUA` env vars, `LOCAL.md` here (copy

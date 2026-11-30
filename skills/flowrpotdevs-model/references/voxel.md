@@ -244,7 +244,7 @@ On 2026-11-27: Anvilwing v5 (100 parts, 16 studs tall, 21.9 studs across with th
 | Mouth | 6 upper and 4 lower teeth, 12 fang cubes | 4 upper and 4 lower (the studs change the snout's lowest cubes), 12 fang cubes |
 | Bones | Root, Tail, Wing.L, Wing.R, Jaw | the same |
 
-The creator saw A and B side by side in Blender and is choosing between them.
+The creator saw A and B side by side in Blender and picked A (no studs).
 
 ## 9. What it cannot do yet
 
