@@ -1,0 +1,43 @@
+{
+ "_doc": "Personality by rarity: weight picks the reaction table (light or heavy); timeScale stretches it; hops is how many happy hops; speedHalfLife the walk speed spring; overshoot the springs' kick. Rare plays the light table once at 1.25x time (a choice, no source).",
+ "Common": {
+  "weight": "light",
+  "agility": 2,
+  "speedHalfLife": 0.1,
+  "overshoot": 0.1,
+  "hops": 2,
+  "timeScale": 1.0
+ },
+ "Uncommon": {
+  "weight": "light",
+  "agility": 2,
+  "speedHalfLife": 0.12,
+  "overshoot": 0.08,
+  "hops": 2,
+  "timeScale": 1.0
+ },
+ "Rare": {
+  "weight": "light",
+  "agility": 3,
+  "speedHalfLife": 0.15,
+  "overshoot": 0.06,
+  "hops": 1,
+  "timeScale": 1.25
+ },
+ "Epic": {
+  "weight": "heavy",
+  "agility": 4,
+  "speedHalfLife": 0.2,
+  "overshoot": 0.04,
+  "hops": 1,
+  "timeScale": 1.0
+ },
+ "Legendary": {
+  "weight": "heavy",
+  "agility": 4.5,
+  "speedHalfLife": 0.25,
+  "overshoot": 0.02,
+  "hops": 1,
+  "timeScale": 1.0
+ }
+}

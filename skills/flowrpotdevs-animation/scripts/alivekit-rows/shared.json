@@ -1,0 +1,75 @@
+{
+ "_doc": "Shared numbers for every creature. [guess] values are starting points: tune them by eye at true speed and by the phone test, and log the change in references/lessons.md.",
+ "fps": 60,
+ "gravity": 35.0,
+ "breaks": {
+  "rollMin": 6.0,
+  "rollMax": 10.0,
+  "fade": 0.25
+ },
+ "blink": {
+  "gapMin": 3.0,
+  "gapMax": 7.0,
+  "doubleChance": 0.15,
+  "close": 0.067,
+  "hold": 0.033,
+  "open": 0.133,
+  "doubleGap": 0.1
+ },
+ "lookAt": {
+  "playerRange": 15.0,
+  "playerScore": 100.0,
+  "junkRange": 20.0,
+  "junkScore": 80.0,
+  "junkHalfLife": 3.0,
+  "alienRange": 8.0,
+  "alienScore": 30.0,
+  "driftScore": 10.0,
+  "driftMin": 4.0,
+  "driftMax": 8.0,
+  "switchMargin": 0.2,
+  "minDwell": 1.5,
+  "seenFactor": 0.5,
+  "seenFor": 10.0,
+  "snapHalfLife": 0.05
+ },
+ "sleep": {
+  "idleMin": 60.0,
+  "idleMax": 90.0,
+  "breathRate": 0.6667,
+  "wakeRange": 15.0,
+  "close": 1.2,
+  "nod": 2.0,
+  "wake": 0.3
+ },
+ "startle": {
+  "range": 10.0,
+  "repeatWindow": 10.0,
+  "repeatCount": 3,
+  "repeatScale": 0.5
+ },
+ "feet": {
+  "tuck": 0.08,
+  "tuckHeight": 0.15,
+  "airBlend": 0.07,
+  "_why": "airborne feet leave the ground in their take-off pose and ease (airBlend s) to hang under the hips, tucked in proportion to their height off the ground (tuckHeight for the full tuck), never below it; they land where they hang. A step change here gave a 25.6 deg knee pop in one 60 fps frame."
+ },
+ "lod": {
+  "full": 45.0,
+  "mid": 140.0,
+  "cap": 8,
+  "midEvery": 2
+ },
+ "chain": {
+  "freq": 2.0,
+  "damping": 0.6
+ },
+ "periods": {
+  "breath": 4.28,
+  "sway": 3.02,
+  "drift": 6.12,
+  "shift": 9.71,
+  "sizeRef": 15.0,
+  "nearRatio": 0.03
+ }
+}
