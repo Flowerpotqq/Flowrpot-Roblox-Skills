@@ -51,7 +51,7 @@ For model-then-animate in one go, see the prompt in [GUIDE.md](GUIDE.md#make-a-m
 - one project: `.claude/skills/<skill-name>/`
 
 **Claude apps that take skill uploads:** download the `.skill` file from the
-[latest release](../../releases/latest) and upload it.
+[releases page](../../releases) (each skill has its own release) and upload it.
 
 Each skill's own `README.md` lists what it needs installed (Python, Blender, optional Rojo) and
 how to run it.
