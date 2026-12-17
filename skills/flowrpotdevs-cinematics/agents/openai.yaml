@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flowrpot Cinematics"
+  short_description: "Direct and test custom Roblox model reveals"
+  default_prompt: "Use $flowrpotdevs-cinematics to stage a reveal around my model, timing and camera direction."

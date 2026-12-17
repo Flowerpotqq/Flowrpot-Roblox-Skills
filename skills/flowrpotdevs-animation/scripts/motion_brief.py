@@ -149,7 +149,8 @@ def read_json(path):
 
 
 def missing(brief):
-    out = [row for row in HARD_EIGHT if get(brief, row[0]) in (None, "", [])]
+    out = [row for row in HARD_EIGHT if get(brief, row[0]) in (None, "", [])
+           and not (row[0] == "secondary.chains" and get(brief, row[0]) == [])]
     purpose = str(brief.get("purpose") or "").lower()
     if "locomotion" in purpose:
         for key, q in (("locomotion.speed_studs_per_s", "Speed in studs a second?"), ("locomotion.stride_studs", "Stride length in studs?")):
@@ -169,7 +170,8 @@ def is_game(brief):
 
 def kinds_of(brief):
     kinds = (brief.get("game") or {}).get("anatomy") or []
-    return [norm(k) for k in ([kinds] if isinstance(kinds, str) else kinds)]
+    canon = {norm(k): k for k in ANATOMY}
+    return [canon.get(norm(k), norm(k)) for k in ([kinds] if isinstance(kinds, str) else kinds)]
 
 
 def game_missing(brief):
@@ -181,7 +183,7 @@ def game_missing(brief):
     shows = {norm(k): v for k, v in ((brief.get("game") or {}).get("shows") or {}).items()}
     for kind in kinds_of(brief):
         for item, how in ANATOMY.get(kind, {}).items():
-            answer = str(shows.get(item) or "").strip()
+            answer = str(shows.get(norm(item)) or "").strip()
             if not answer or norm(answer) in ("n/a", "na", "none"):
                 out.append((f"game.shows.{item}", f"{kind}: how does this brief show {item}? (or 'n/a: why' for this state)",
                             how, "none: always ask"))
@@ -360,7 +362,7 @@ def game_section(brief):
     if not is_game(brief):
         return ""
     shows = {norm(k): v for k, v in ((brief.get("game") or {}).get("shows") or {}).items()}
-    rows = [f"| {kind} | {item} | {shows.get(item, '?')} |" for kind in kinds_of(brief) for item in ANATOMY.get(kind, {})]
+    rows = [f"| {kind} | {item} | {shows.get(norm(item), '?')} |" for kind in kinds_of(brief) for item in ANATOMY.get(kind, {})]
     q = "\n".join(f"- [ ] {x}: shown by ..." for x in QUALITY)
     a = "\n".join(f"- [ ] no {x}: ruled out by ..." for x in AVOID)
     return f"""

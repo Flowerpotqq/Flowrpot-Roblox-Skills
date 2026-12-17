@@ -1,12 +1,8 @@
 # How flowrpotdevs-animation works
 
-This page walks through the animation skill from start to finish: what goes in, what Claude asks
-you, how the motion is made, and what Roblox gets at the end. Each stage names the scripts and
-reference files that do the work, so you can open them and check.
+Version 1.4 provides two routes. For custom timing, rigid mechanical holds or a nonstandard key rate, start with [explicit hinge keys](references/custom-motion.md). To link the result to a reveal, share the exported clip name, duration, markers and model revision with Flowrpot Cinematics.
 
-Version 1.3. **Read this first:** none of the Luau in this skill has run in Roblox Studio or on a
-phone yet. The Python scripts have been run and tested; the Roblox side is written but untested.
-Each stage below says which parts are measured and which are not.
+The guide below covers the 30 fps recipe workflow and optional runtime layers. Verify the Luau in your own Studio project and on target devices.
 
 ## The flow at a glance
 

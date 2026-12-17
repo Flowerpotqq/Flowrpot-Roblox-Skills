@@ -1,23 +1,8 @@
 # flowrpotdevs-model
 
-A Claude Code skill that makes Roblox **stud models**: part-based creatures and props covered all
-over in small molded square studs, each stud the same colour and material as its face, with
-smooth eyes, sockets, glow and tips, and a light dust effect. It can also turn the same part
-model into **high-resolution voxel art** painted cube by cube (the voxel detail look). Every model
-carries its **rig as data** (`rig.json`, and an armature in the voxel `.blend`), so an animation
-tool can move it. No image or 3D generator, no credits, no uploads.
+Version 1.4 builds rigid Roblox models from text, images or an existing part spec. Choose a smooth finish, molded studs or painted voxels. For example, ask for a hinged telescope with a matte barrel, no dust and a rotating eyepiece. Review the requested look before production. For motion, use the [measured rig handoff](references/animation-handoff.md).
 
-How a model is made, with your yes between each step:
-
-1. **A reference image.** Claude asks for one first. If you have none, it brainstorms with you:
-   a few questions at a time with options to pick from, until you agree a short concept card.
-2. **The plan.** Hero shots, a numbered exploded diagram listing every part with its size and
-   colour hex, a plan of every part's shape, size, position and colour, and a board beside your
-   references.
-3. **Your yes to that plan.** Nothing is built before it. Changes go back into the plan and are
-   shown again.
-4. **The build.** Studs all over by script, a clip check of every pose, check renders in Blender,
-   a critic round, and a Roblox viewer place.
+For smooth parts without motes, pass `--no-studs --no-dust` to `stud` or `all`. The first option removes recognized stud geometry. Work in a new output directory.
 
 ## Starting prompt
 

@@ -1,4 +1,4 @@
-# flowrpotdevs-animation (version 1.3)
+# flowrpotdevs-animation (version 1.4)
 
 A Claude Code skill that animates **part-built Roblox models** (creatures, pets, bosses and props
 made of rigid parts or meshes joined by Motor6Ds, in the stud look or the voxel look) so they feel alive: wings that fold as they flap, legs with
@@ -7,7 +7,9 @@ timed to the motion. It pairs with `flowrpotdevs-model` but works on any part-bu
 model has a `rig.json` (format in `references/rig.md`). For R15 or R6 avatars a separate skill is
 better.
 
-How an animation is made, with your yes at each gate:
+For mechanical movement, a locked pose or a particular key rate, follow [custom motion](references/custom-motion.md). The included example opens a lid on frame 18 at 24 fps and holds it to frame 48. A reveal can use the same marker for the camera, prop and sound.
+
+For the 30 fps recipe workflow:
 
 1. **A motion brief.** Claude never animates from "make it walk" or "make a slash". It asks a few
    multiple-choice questions at a time, each with a default, until eight things are pinned down:
@@ -20,7 +22,7 @@ How an animation is made, with your yes at each gate:
 4. **Blocking, motion, a numeric lint and renders**, then **your yes** to the motion.
 5. **Roblox:** a Motor6D rig, clips, code-driven layers, IK, tweens and marker-timed effects, each
    with its cleanup. Claude never uploads or publishes a clip: it lists them for you to upload.
-6. **Lessons.** Every mistake or correction changes a rule in `references/lessons.md`.
+6. **Lessons.** Keep project preferences with your brief.
 
 New in 1.0: **walks and the alive layer as code.** One shared Luau script (`scripts/AliveKit`) and
 one row of data per species make creatures walk with pinned feet (no sliding, a stride that fits
@@ -91,7 +93,7 @@ python scripts/gen_rows.py my-rows/ path/to/AliveKit/Rows
 
 and in a client script `AliveKit.register(model, "MySpecies")`.
 
-## State of version 1.3
+## Recipe and runtime coverage
 
 The [animation handoff](references/animation-handoff.md) checks the approved joint design, baked binding, measured range and action evidence before authoring. The runtime checks below are open.
 

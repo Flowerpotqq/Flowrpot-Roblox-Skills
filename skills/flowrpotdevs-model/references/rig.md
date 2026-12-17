@@ -97,11 +97,12 @@ matches wins:
 
 ## 4. Planning a model that can be animated
 
+Use the [animation handoff](animation-handoff.md) for named motions. It covers the planned socket, swept geometry clearance and contact path checks on the bake.
+
 An animation can only turn what has a joint. Give every part that should move its own joint in
 the plan, even when the reveal leaves it still (`rest` = `open` = 0):
 
-- **Legs:** a hip at the top of the upper leg and a knee at the top of the lower leg. The foot is
-  a child of the lower leg, or has its own ankle joint.
+- **Walking legs:** use a hip at the load-bearing socket, a knee at the turning centre of the two segments, and a levelling ankle. Mark the sole pin and the limiting toe and heel corners. A rigid-shank waddle still needs a levelling ankle and an outside-edge pin.
 - **Neck and head:** one joint per neck segment, each a child of the one before, and a head joint
   under the last. Parent the jaw, eyes and horns to the head, so they move with it.
 - **Jaw:** hinged at the back of the mouth, about x.

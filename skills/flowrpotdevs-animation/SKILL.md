@@ -1,25 +1,23 @@
 ---
 name: flowrpotdevs-animation
-description: Animate part-built Roblox models (creatures, pets, bosses, props of rigid parts or meshes joined by Motor6Ds, in the stud or the voxel look) so they feel alive - folding wings, working legs, jaws, lagging tails - with effects timed to the motion. Never animates from a vague prompt - it fills a motion brief with a few multiple-choice questions and waits for an explicit yes, then checks the rig and its measured clean ranges, blocks, adds overlap, lints by numbers, clip-checks every pose and renders. Walks with pinned feet and a never-still alive layer run from one shared Luau script and a row of data per species, with LOD for crowds. Use whenever someone wants to animate or rig a Roblox model, make an idle, walk, flap, roar or emote for a custom rig, make a pen or herd of creatures feel alive, asks why an animation looks stiff, dead or slides, or says "make it walk" or "animate this".
+description: Animate or review custom Roblox part rigs, creatures and props. Use for precise timed gestures, held poses, locomotion, loops, mechanical actions, layered character acting and reveal markers.
 license: MIT (see LICENSE)
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
-# flowrpotdevs-animation: motion that feels alive, for part-built models
+# Animate the requested performance
 
-> **Version 1.3** (2026-12-03). 1.2 added game profiles (the motion set every creature in a game
-> ships, the body-plan entries, the quality and avoid lists, a crowd budget: sections 11 and 12). 1.3
-> makes the brief demand them (`motion_brief.py check` and `set`), works on stud builds as well as
-> voxel ones (section 2), marks every crowd number proposed until measured, and adds size tiers. What
-> is built and what is not is in the table at the end. The Luau has not run in Roblox or on a phone.
-> Numbers tagged [measured] were measured on stand-ins and baked models; the rest are starting values:
-> change them through `references/lessons.md`. For R15 or R6 avatars a separate skill is better; this
-> one is for rigs built from parts.
+Use the person's latest brief, model and reference beats. Record what moves, what stays fixed, direction, energy, timing, contact frames, playback and output. Preserve deliberate choices like stepped movement, silence, a locked jaw or a frozen pause. Ask only about missing decisions that change the move. Offer a default when invited. Reuse approved answers. Change only the requested tracks on revision.
 
-A model reads as alive when several small things move at once, each on its own clock, and when
-every big move has a wind-up before it and a settle after it. This skill gets there in a fixed
-order, with the person's yes at two gates:
+1. For review, a rig check, or a written plan, stop at the requested deliverable.
+2. For exact timing, held poses, a custom hinge or motion outside the vocabulary, use [explicit keys](references/custom-motion.md). Follow that brief and approval path. Skip the recipe questionnaire, timing ratios, extra life layers and game profile. Use a project animator for unsupported controls like continuous root paths or scale. Never substitute an unrelated verb.
+3. For a conventional gesture, use the recipe workflow below. The recipe builds its own phases at 30 fps. Editing brief timing alone does not retime it. Compare the exported keys to the brief and switch to explicit keys for precise constraints. Use the game's full profile only when requested.
+4. For a grand reveal, share model revision, measured socket, contact markers, clip length, final pose and timing with `flowrpotdevs-cinematics`. Preserve any already-approved camera or audio cues. If a requested angle exceeds a clean range, show the conflict and propose a pivot change or smaller gesture before proceeding.
+
+Both routes use [the rig check](#2-the-rig-check). Keep technical constraints on binding, collision, gameplay readability and flash safety. The remaining artistic guidance describes the lively creature preset. Review only the stages that apply to the requested output. Test Luau in the target project before shipping.
+
+## Recipe workflow
 
 1. **The motion brief.** No brief, no animation. Vague request? Ask (below).
 2. **The rig check.** The model must have a joint for everything the brief moves.
@@ -27,7 +25,7 @@ order, with the person's yes at two gates:
 4. **Blocking**, then **motion** (easing, overlap, layers), then the **numeric lint** and renders.
 5. **The effects cue sheet**: every effect tied to a marker on a beat.
 6. **The person's yes to the rendered motion**, then **Roblox**: rig, clips, code layers, markers.
-7. **Lessons.** Every mistake or correction changes a rule here.
+7. **Lessons.** Keep project-specific preferences in the project brief.
 
 ## 1. The motion brief (the gate)
 
@@ -50,7 +48,7 @@ How to ask (the questions with options and defaults are in `references/brief.md`
 walks and the alive layer, plus 3 for a game's creatures):
 
 - Read the prompt and the model's `rig.json` first, and skip what they already answer.
-- Ask 4-6 questions a round, multiple choice, the default shown. At most 3 rounds.
+- Ask only unresolved questions, with options if useful. Accept free-form answers.
 - "I don't know" takes the default, and the brief marks that field `default`.
 - Never skipped: weight, who triggers it, effects (even when the answer is none), and for
   locomotion the speed and stride. For flight: hover, cruise or take-off.
@@ -71,9 +69,9 @@ open questions. Check it with `python scripts/motion_brief.py check brief.json` 
 will animate it, or tell me what to change." Only an explicit yes moves on. Praise of one part,
 or a reply about something else, is not a yes.
 
-**Find a reference before authoring.** For any move, look for footage or a breakdown of it
+**When motion reference is useful**, use supplied footage or an available breakdown
 (`references/video-references.md` lists pages by topic), count how long each beat lasts, and put
-those timings in the brief. Take the timing from the reference and the poses from the model. Say
+those timings in the brief. Use reference timing where the brief leaves it open. Say
 in the brief which reference was used, or that none was found.
 
 **From plain words.** `python scripts/words.py "a happy spin when fed" --rig rig.json` turns a sentence
@@ -407,10 +405,11 @@ proposed until that test measures it.**
   full-tier cap first, then drive fewer joints in the mid tier (a LOD mesh keeps every joint), then cut
   bones; never cut a state.
 
-## What exists in version 1.3
+## What exists in version 1.4
 
 | Piece | State |
 |---|---|
+| Explicit hinge keys | [Custom motion](references/custom-motion.md) exports user-timed keys and markers. Check binding and geometry separately. |
 | Brief gate, question bank, template | written; `scripts/motion_brief.py` checks a brief and prints the beats (tested; the BOM crash and the Light row fixed in 1.0 and re-tested 2026-12-03: UTF-8, UTF-8 with a BOM and UTF-16 briefs, and every weight and agility pair; a Medium move at agility 3 failing its own default fixed in 1.3) |
 | Walk and alive-layer rules (`walk.md`, `alive.md`) | measured on box stand-ins and a baked 26-stud dragon with a Python mirror of the kit (the mirror is not included); not on a phone |
 | `scripts/AliveKit` (body driver, pinned-foot gait for hip-knee-ankle legs, never-still loops, look-at, startle, happy hop, sleep, springs, LOD) and `scripts/gen_rows.py` with example rows | written; the Luau **not run in Roblox** (not type-checked, linted or played) |

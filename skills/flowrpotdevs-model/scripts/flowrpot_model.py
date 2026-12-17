@@ -21,7 +21,7 @@ plan, stud and voxel also write rig.json: the model's bones for animation (refer
 Options for stud/all: --pitch P (default: height / 34, kept in 0.2..0.5), --fine (half-size studs
 on facets too small for a full one; off by default), --smooth-rims (thin plates keep their edge
 faces smooth; off by default), --step S (motion sweep step, 0.01 s), --keep-studs (do not strip first),
---no-dust, --name NAME. Tools (Blender, rojo, stylua) come from --blender/--rojo, the env vars
+--no-studs (smooth finish), --no-dust, --name NAME. Tools (Blender, rojo, stylua) come from --blender/--rojo, the env vars
 BLENDER/ROJO/STYLUA, LOCAL.md beside this skill (copy LOCAL.template.md), then PATH.
 """
 from __future__ import annotations
@@ -88,9 +88,14 @@ def cmd_stud(a) -> Path:
     name = a.name or spec.get("species") or Path(a.model).parent.name
     print(f"{name}: {len(spec['parts'])} parts, {len(rig.joints)} joints, {height:.2f} studs tall; "
           f"removed {stripped['bakedStudsRemoved']} old studs and {stripped['studPartsRemoved']} stud parts")
-    print(f"stud module: pitch {st.pitch}, width {st.width:.3f}, relief {st.relief:.3f}, top {st.top}, margin {st.margin:.3f}")
-    report = sk.add_studs(spec, st, sweep_step=a.step)
-    if not a.no_dust:
+    if a.no_studs:
+        report = {"count": 0, "perPart": {}}
+    else:
+        print(f"stud module: pitch {st.pitch}, width {st.width:.3f}, relief {st.relief:.3f}")
+        report = sk.add_studs(spec, st, sweep_step=a.step)
+    if a.no_dust:
+        spec.pop("dust", None)
+    else:
         spec["dust"] = sk.dust_block(spec)
         d = spec["dust"]
         print(f"dust: {len(d['emitters'])} emitters, {d['totalRatePerSecond']}/s, burst {d['burstCount']} at "
@@ -98,7 +103,8 @@ def cmd_stud(a) -> Path:
         if d["headClearStuds"] < 0:
             print("WARNING: dust can rise past the top of the head; lower dust_block's speed or lift")
     spec["species"] = spec.get("species") or name
-    spec["flowrpotModel"] = {"name": name, "heightStuds": round(height, 3), "style": sk.style_dict(st),
+    spec["flowrpotModel"] = {"name": name, "heightStuds": round(height, 3), "style": {} if a.no_studs else sk.style_dict(st),
+                             "finish": "smooth" if a.no_studs else "studded",
                              "stripped": stripped, "seconds": round(time.time() - t0, 1)}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -461,15 +467,16 @@ def cmd_plan(a):
         checks.append(f"- Floating parts ({label}): " + (", ".join(f"{i} {n} ({g:.2f} studs off)" for i, n, g in fl) if fl else "none"))
     lo, hi = rig.bounds(rig.posed(rest))
     checks.append(f"- Rest pose measures {hi[0] - lo[0]:.2f} wide x {hi[1] - lo[1]:.2f} tall x {hi[2] - lo[2]:.2f} long.")
-    # Stud preview: a part meant to carry studs that is too thin for two of them stays smooth and
-    # breaks the "studs all over" look (the Anvilwing v5 plan's 0.38-0.55 wing bones, horns and
-    # spikes got none, seen only after approval). A box needs about 0.6 studs across at pitch 0.44.
-    st = sk.Style.for_height(float(rig.bounds(rig.posed({}))[1][1] - rig.bounds(rig.posed({}))[0][1]))
-    bare = [f"{p['id']} {p['name']}" for p in spec["parts"]
-            if sk.studdable(p) and len(sk.stud_sites(p["geometry"]["vertices"], p["geometry"]["faces"], st)) < st.min_region]
-    checks.append(f"- Stud preview at pitch {st.pitch}: " + (
-        f"{len(bare)} parts that should carry studs are too thin for two and will stay smooth "
-        f"(thicken them, or accept them smooth): {', '.join(bare)}" if bare else "every part that should carry studs fits them"))
+    if not a.no_studs:
+        # Stud preview: a part meant to carry studs that is too thin for two of them stays smooth and
+        # breaks the "studs all over" look (the Anvilwing v5 plan's 0.38-0.55 wing bones, horns and
+        # spikes got none, seen only after approval). A box needs about 0.6 studs across at pitch 0.44.
+        st = sk.Style.for_height(float(rig.bounds(rig.posed({}))[1][1] - rig.bounds(rig.posed({}))[0][1]))
+        bare = [f"{p['id']} {p['name']}" for p in spec["parts"]
+                if sk.studdable(p) and len(sk.stud_sites(p["geometry"]["vertices"], p["geometry"]["faces"], st)) < st.min_region]
+        checks.append(f"- Stud preview at pitch {st.pitch}: " + (
+            f"{len(bare)} parts that should carry studs are too thin for two and will stay smooth "
+            f"(thicken them, or accept them smooth): {', '.join(bare)}" if bare else "every part that should carry studs fits them"))
     # Rig for animation: every joint becomes a bone in rig.json; parts that look movable but have no
     # joint are listed, because an animation cannot move them without a rebuild.
     man = sk.write_rig(spec, out / "rig.json", rig)
@@ -580,8 +587,13 @@ def cmd_voxel(a):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "handoff":
+        from rig_handoff import main as handoff
+        return handoff(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("handoff", help="prove the model rig can perform an animation")
     for c in ("stud", "check", "render", "roblox", "all"):
         s = sub.add_parser(c)
         s.add_argument("model")
@@ -593,7 +605,9 @@ def main(argv=None):
             s.add_argument("--pitch", type=float)
             s.add_argument("--fine", action="store_true", help="half-size studs on facets too small for a full one")
             s.add_argument("--smooth-rims", action="store_true", help="plate-like parts keep their edge faces smooth")
-            s.add_argument("--keep-studs", action="store_true")
+            finish = s.add_mutually_exclusive_group()
+            finish.add_argument("--keep-studs", action="store_true")
+            finish.add_argument("--no-studs", action="store_true", help="strip recognized studs and skip relief")
             s.add_argument("--no-dust", action="store_true")
             s.add_argument("--name")
         s.add_argument("--step", type=float, default=0.01 if c in ("stud", "all") else 0.03)
@@ -609,6 +623,7 @@ def main(argv=None):
     s.add_argument("--out")
     s = sub.add_parser("plan", help="plan.json -> blockout, plan.md, hero shot, exploded diagram, board")
     s.add_argument("plan")
+    s.add_argument("--no-studs", action="store_true", help="skip stud coverage advice")
     s.add_argument("--out")
     s.add_argument("--blender")
     s.add_argument("--spread", type=float, default=0.75)
@@ -666,4 +681,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

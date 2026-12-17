@@ -1,7 +1,7 @@
 # The motion brief: fields, questions, template, examples
 
 > Starting values reasoned from research, not yet tested on a rig. Frames at 30 fps unless stated;
-> seconds are the truth. Change a number only through `lessons.md`.
+> seconds are the truth. For exact timing use [custom motion](custom-motion.md).
 
 ## The eight fields and the questions (32, plus 9 for walks and the alive layer, plus 3 for a game's creatures)
 

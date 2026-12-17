@@ -244,13 +244,13 @@ On 2026-11-27: Anvilwing v5 (100 parts, 16 studs tall, 21.9 studs across with th
 | Mouth | 6 upper and 4 lower teeth, 12 fang cubes | 4 upper and 4 lower (the studs change the snout's lowest cubes), 12 fang cubes |
 | Bones | Root, Tail, Wing.L, Wing.R, Jaw | the same |
 
-The creator saw A and B side by side in Blender and picked A (no studs).
+Use A by default. Choose B for raised voxel studs.
 
 ## 9. What it cannot do yet
 
 | Not there yet | What you get | Next step |
 |---|---|---|
-| A Roblox-ready mesh | Raw cube faces, about 48,000 triangles: far over a phone budget for one model | A bake: greedy-mesh the cubes into large quads and put the colours in a texture atlas. Not built yet |
-| Studio | Nothing is uploaded or built for Roblox | After the bake, the same viewer place as the stud models |
+| A Roblox-ready mesh | Raw cube faces, about 48,000 triangles: far over a phone budget for one model | Use the project’s verified greedy mesh and atlas bake when available |
+| Studio | The standalone voxel command writes local Blender and cube data | Follow the project’s Roblox import and Studio verification workflow after approval |
 | Judged by a critic | The Anvilwing look was judged only by the creator, on A and B | A critic round on the renders before the next model |
 | Organic sculpting | Rounded masses from blurred blocks | The shapes still come from the part plan; plan the forms well first |

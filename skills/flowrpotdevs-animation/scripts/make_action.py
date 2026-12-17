@@ -555,7 +555,7 @@ def fmt(v):
     return "0" if s in ("-0", "", "-") else s
 
 
-def write_rbxmx(path, name, loop, priority, rig, res, names, root_name, marks, delta):
+def write_rbxmx(path, name, loop, priority, rig, res, names, root_name, marks, delta, fps=FPS):
     keyed = set(res["anim"])
     path_only = set()
     for b in keyed:
@@ -598,10 +598,10 @@ def write_rbxmx(path, name, loop, priority, rig, res, names, root_name, marks, d
 
     by_key = {}
     for m in marks:
-        by_key.setdefault(int(round(m["t"] * FPS)), []).append(m["name"])
+        by_key.setdefault(int(round(m["t"] * fps)), []).append(m["name"])
     for k in range(res["nf"]):
         out += ['\t\t<Item class="Keyframe" referent="%s">' % nref(), "\t\t\t<Properties>", '\t\t\t\t<string name="Name">Keyframe</string>',
-                '\t\t\t\t<float name="Time">%s</float>' % fmt(k / FPS), "\t\t\t</Properties>"]
+                '\t\t\t\t<float name="Time">%s</float>' % fmt(k / fps), "\t\t\t</Properties>"]
         for mn in by_key.get(k, []):
             out += ['\t\t\t<Item class="KeyframeMarker" referent="%s">' % nref(),
                     '\t\t\t\t<Properties><string name="Name">%s</string><string name="Value"></string></Properties>' % escape(mn), "\t\t\t</Item>"]

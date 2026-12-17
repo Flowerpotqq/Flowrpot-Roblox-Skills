@@ -1,0 +1,13 @@
+{
+  "model": "Observatory",
+  "seconds": 2,
+  "repeatSeconds": 1.5,
+  "beats": [
+    {"t": 0, "action": "Closed brass box, light caught in the seam", "camera": "Locked three-quarter view, lid travel clear"},
+    {"t": 0.25, "action": "Hinge begins lifting", "camera": "Stay locked"},
+    {"t": 0.75, "action": "Lid stops, exposing a miniature night sky", "camera": "Hold on the stars", "sound": "Soft latch click"},
+    {"t": 2, "action": "Hold the open box", "camera": "Match inventory view"}
+  ],
+  "reducedMotion": "Show the open box immediately in the inventory view",
+  "exit": "Restore saved camera and controls, clear the stage and show the item"
+}

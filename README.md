@@ -1,61 +1,31 @@
 # Flowrpot Roblox Skills
 
-Skills for Claude that make Roblox content by script: no image or 3D generator, no credits,
-no uploads.
+Build a Roblox model, animate its joints and direct a reveal around the moment it moves. Install one skill or use all three. Describe the result in your own words, supply a reference, or start with an existing rig. Name the details to preserve and anything to leave out.
 
-| Skill | What it makes |
-|---|---|
-| [`flowrpotdevs-model`](skills/flowrpotdevs-model/) | Roblox **stud models**: part-based creatures and props covered all over in small molded square studs, each in its face's own colour, with smooth eyes, sockets, glow seams and a light dust effect. It always starts from a reference image (or brainstorms one with you), shows hero shots, a numbered exploded diagram with every part's colour hex and a board, and builds only after your explicit yes. It can also turn a model into **high-resolution voxel art** painted cube by cube, and every model carries its **rig as data** (`rig.json`, a Blender armature) for animation |
-| [`flowrpotdevs-animation`](skills/flowrpotdevs-animation/) | Version 1.3. **Animation for part-built models** (creatures, pets, bosses and props of rigid parts joined by Motor6Ds, in the stud or the voxel look): wings that fold as they flap, legs with working joints, jaws, blinks, lagging tails, and effects timed to the motion. It never animates from a vague prompt: it asks a few multiple-choice questions with defaults to fill a **motion brief**, checks the model's `rig.json` and joint ranges, and animates only after your explicit yes. It writes keys, a KeyframeSequence and a measured report, and walks and idle life run as code from one shared Luau script and a row of data per species. The Luau has not run in Roblox Studio or on a phone yet |
+| Skill | What you can direct | Download |
+|---|---|---|
+| [Model 1.4](skills/flowrpotdevs-model/) | Shape, scale, palette, smooth parts, molded studs, painted voxels, joints and approval views | [Model .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/model-v1.4/flowrpotdevs-model-1.4.skill) |
+| [Animation 1.4](skills/flowrpotdevs-animation/) | Character gestures, walks, loops, frame-accurate hinge motion, holds and contact markers | [Animation .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/animation-v1.4/flowrpotdevs-animation-1.4.skill) |
+| [Cinematics 1.0](skills/flowrpotdevs-cinematics/) | Grand reveals, quiet showcases, camera paths, staged effects, repeat timing and exits | [Cinematics .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/cinematics-v1.0/flowrpotdevs-cinematics-1.0.skill) |
 
-New to these skills? Read [GUIDE.md](GUIDE.md): installing both, the model-to-animation pipeline, prompts to paste, tips and common mistakes. How the animation skill works, stage by stage: [HOW-IT-WORKS.md](skills/flowrpotdevs-animation/HOW-IT-WORKS.md).
+## Try all three
 
-## Starting prompt
+> Make a smooth brass observatory box from my description. No face, studs or dust. Give it one lid hinge. Show me the model plan before building. Animate the lid opening from frame 6 to frame 18 at 24 fps and hold through frame 48. Reveal a miniature night sky with a single latch click at the stop. Keep the camera locked and finish on the inventory pose.
 
-Paste this into Claude Code, then replace the last line with your idea, or attach a picture:
+The [custom motion example](skills/flowrpotdevs-animation/references/custom-motion.md) and the [cinematic example](skills/flowrpotdevs-cinematics/README.md) use the same contact. Change the marker time once and rebuild the linked shot to carry that timing into the reveal.
 
-```
-Install the flowrpotdevs-model skill from https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills:
-copy skills/flowrpotdevs-model into ~/.claude/skills/. Check that I have Python 3.10+ with numpy,
-Pillow and scipy, and Blender 4.2 or newer, and tell me anything that is missing before you install it.
-Then use the skill to make me a stud model. Start from my reference image, or brainstorm a concept
-card with me if I have none, and show me the plan, hero shots and exploded diagram before you build.
-My model: [describe your creature, pet or prop, or attach a reference image]
-```
+## Start at any stage
 
-Want the voxel look? Add "then turn it into the voxel detail look" to the last line.
-
-## Starting prompt: animation
-
-To animate a model that has a `rig.json` (every model from `flowrpotdevs-model` has one), paste this,
-then replace the last two lines:
-
-```
-Install the flowrpotdevs-animation skill from https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills:
-copy skills/flowrpotdevs-animation into ~/.claude/skills/. Check that I have Python 3.10+ with numpy
-and Blender 4.2 or newer, and tell me anything that is missing before you install it.
-Then use the skill to animate my model. Read its rig.json first, measure the joint ranges if there is
-no ranges.md, ask me the motion brief questions, and show me the brief and the rig sheet before you
-make any motion.
-My model: [path to the folder with the model and its rig.json]
-My animation: [the move, for example "a calm idle" or "a heavy tail sweep attack"]
-```
-
-For model-then-animate in one go, see the prompt in [GUIDE.md](GUIDE.md#make-a-model-then-animate-it).
+- **Model only** — “Design a four-eyed voxel moth in pale green and gold. Show the wing clearance and a phone-size preview. Stop at the plan.”
+- **Animation only** — “Use my rig and measured ranges. Animate just the left antenna tapping twice. Keep the body frozen and add no effects.”
+- **Cinematics only** — “Storyboard a five-second grand entrance for my clockwork stag. Its antlers wind the tower clock. Keep the last second still. Include a reduced-motion version.”
 
 ## Install
 
-**Claude Code:** copy a skill folder from `skills/` into your skills folder:
+Copy the desired folder from [skills](skills/) into `~/.claude/skills/` for Claude Code or `~/.codex/skills/` for Codex. Keep the folder name and its contents together. For clients supporting skill uploads, use the individual files above or browse [all releases](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases).
 
-- personal: `~/.claude/skills/<skill-name>/`
-- one project: `.claude/skills/<skill-name>/`
+See the [creator guide](GUIDE.md) for dependencies, prompts, rig checks and troubleshooting. Scripts run locally. Rendering needs Blender, and Roblox playback needs integration and testing in your own project. These skills do not publish games or upload assets.
 
-**Claude apps that take skill uploads:** download the `.skill` file from the
-[releases page](../../releases) (each skill has its own release) and upload it.
+## License
 
-Each skill's own `README.md` lists what it needs installed (Python, Blender, optional Rojo) and
-how to run it.
-
-## Licence
-
-MIT: see [`LICENSE`](LICENSE). Use, change and share these skills freely; keep the copyright notice.
+[MIT](LICENSE). Keep the copyright and license notice when sharing. Animation also includes [third-party notices](skills/flowrpotdevs-animation/THIRD-PARTY-NOTICES.md).

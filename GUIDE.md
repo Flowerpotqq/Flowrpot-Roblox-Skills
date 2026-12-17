@@ -1,86 +1,50 @@
 # Best ways to use these skills
 
-This guide is for Roblox creators who are new to Claude Code. It covers installing both skills,
-the order to use them in, prompts you can paste, and the mistakes that cost the most time.
+Install only the stages you want. The examples use Claude Code. Codex users can install the same folders under `~/.codex/skills/`.
 
-- [`flowrpotdevs-model`](skills/flowrpotdevs-model/) makes part-built stud models (or the voxel
-  look) and writes each model's rig as data: `rig.json`.
-- [`flowrpotdevs-animation`](skills/flowrpotdevs-animation/) animates part-built models from that
-  `rig.json`. How it works, stage by stage:
-  [HOW-IT-WORKS.md](skills/flowrpotdevs-animation/HOW-IT-WORKS.md).
+## 1. Install the skills
 
-**Status:** the animation skill's Luau (AliveKit, AnimationKit, CreatureIK) has not run in Roblox
-Studio or on a phone yet. Its Python scripts have run and been tested. Expect the Roblox side to
-need a first test in your own place.
+1. Download the repository or use the [release packages](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases) in a compatible client.
+2. From the repository copy the desired folders from `skills/` into `~/.claude/skills/` or the project's `.claude/skills/`. Keep the folder names unchanged.
+3. If a folder supplies `LOCAL.template.md`, you can copy it to `LOCAL.md` for tool locations outside PATH. Keep local configuration private.
+4. Start a new session and describe what you want. Give a precise brief or ask for ideas.
 
-## 1. Install both
-
-1. Clone or download this repository.
-2. Copy both skill folders into your skills folder:
-   - for every project: `~/.claude/skills/flowrpotdevs-model/` and
-     `~/.claude/skills/flowrpotdevs-animation/`
-   - for one project only: `.claude/skills/<skill-name>/` inside that project
-3. In each skill folder, copy `LOCAL.template.md` to `LOCAL.md` and fill in the full path of any
-   tool that is not on your PATH. Leave a line as it is to fall back to PATH. `LOCAL.md` is
-   git-ignored.
-4. Start a new Claude Code session so it picks up the skills.
-
-Or paste one of the starting prompts below and let Claude do the copying and the checks.
+| Folder | Where to start |
+|---|---|
+| [flowrpotdevs-model](skills/flowrpotdevs-model/) | Text, a reference picture or a part spec |
+| [flowrpotdevs-animation](skills/flowrpotdevs-animation/) | An existing rig and requested motion |
+| [flowrpotdevs-cinematics](skills/flowrpotdevs-cinematics/) | A storyboard idea, approved model or timed clip |
 
 ## 2. Requirements
 
 | Tool | Needed by | For | Notes |
 |---|---|---|---|
-| Python 3.10+ | both | every script | |
-| `numpy` | both | everything in the model skill; motion compilation and walk measurements in the animation skill | `pip install numpy` |
+| Python 3.10+ | all three | Python scripts | |
+| `numpy` | model and animation | everything in the model skill; motion compilation and walk measurements in the animation skill | `pip install numpy` |
 | `Pillow` | model | everything | `pip install pillow` |
 | `scipy` | model | the voxel look | `pip install scipy` |
-| Blender 4.2 or newer | both | renders, plans and the voxel look (model); clip keying and the handoff's binding check (animation) | model tested on 5.2; animation handoff tests run headless on 5.2.2 |
-| Rojo | both, optional | building the model's viewer `.rbxl`; building a test place for animation | without it the model's Rojo project is still written |
+| Blender 4.2 or newer | model and animation | renders, plans and the voxel look (model); clip keying and the handoff's binding check (animation) | model tested on 5.2; animation handoff tests run headless on 5.2.2 |
+| Rojo | model and animation, optional | building the model's viewer `.rbxl`; building a test place for animation | without it the model's Rojo project is still written |
 | StyLua | model, optional | formatting the generated Luau | |
 | Lune | animation, optional | running the BodyTrack spec (`lune run scripts/AliveKit/spec/BodyTrack.spec.luau`) | |
-| Roblox Studio | both, optional | opening the viewer place; running the animation Luau | the animation Luau has not run in Studio yet |
+| Roblox Studio | all three, optional | viewer and runtime checks | the animation Luau has not run in Studio yet |
 
 `LOCAL.md` keys: the model skill reads `blender`, `rojo` and `stylua`; the animation skill reads
 `blender` and `rojo`. The model skill also finds tools from `--blender` and `--rojo`, the
 `BLENDER`, `ROJO` and `STYLUA` environment variables, PATH and the standard Blender install
 folders.
 
-## 3. The recommended pipeline
+The Cinematics timeline tool runs on Python 3.10+ with the standard library. The Luau module requires a host project. Storyboarding needs neither.
 
-```
-reference image ──> model plan ──(your yes)──> stud or voxel build ──> rig.json
-                                                                          │
-   ┌──────────────────────────────────────────────────────────────────────┘
-   v
-measure ranges.md ──> motion brief + rig sheet ──(your yes)──> motion, checks, renders
-                                                                          │
-                                                          (your yes) ─────┘
-                                                              v
-                                                    Roblox: rig, clips, AliveKit
-```
+## 3. Connect the stages
 
-1. **Model skill: the plan.** Claude asks for reference images, or brainstorms a concept card with
-   you. It shows hero shots, a numbered exploded diagram with every part's size and colour hex, and
-   a board beside your references. Nothing is built before your yes.
-2. **Model skill: the build.** Studs all over, a clip check of the reveal and idle, check renders
-   in Blender, a critic round and a Roblox viewer place. The voxel look is an optional extra step.
-3. **The handover: `rig.json`.** Every build writes it: one bone per joint with its role, side,
-   pivot and axis, plus `notJointed`, the parts that look movable but have no joint. The voxel
-   `.blend` also has an armature.
-4. **Animation skill: ranges.** The model skill does not write `ranges.md`, so Claude measures
-   each joint's clean range first by sweeping it in 5-degree steps. The animation scripts refuse to
-   run without it.
-5. **Animation skill: the brief.** A few multiple-choice questions, each with a default. You see
-   the brief and the rig sheet together and say yes.
-6. **Animation skill: the motion.** Keys, a KeyframeSequence, a body track and a measured report,
-   then renders watched at true speed. You say yes to the motion.
-7. **Roblox.** A Motor6D rig built from `rig.json`, the clips (you upload them), AliveKit rows for
-   walks and idle life, and the effect markers. Claude never uploads or publishes anything.
+1. Start with the action. For a grand reveal, sketch the key frame and camera first so the model has space and joints for the gesture. List the fixed features and the areas open to interpretation.
+2. Review a model plan in the requested finish. For smooth parts use `--no-studs` on `plan` and `stud`. To remove floating motes also use `--no-dust` on `stud`. For voxel art include a painted preview. Approve the plan before production.
+3. Keep the model version, `rig.json`, scale, pivots and signed axes together. Measure the clean ranges and verify the intended combined poses with the [handoff checks](skills/flowrpotdevs-model/references/animation-handoff.md).
+4. Approve a motion brief and rig sheet. Use [recipes](skills/flowrpotdevs-animation/HOW-IT-WORKS.md) for general gestures or [explicit keys](skills/flowrpotdevs-animation/references/custom-motion.md) for precise timings. Review the exported motion before integration.
+5. Link [the shot](skills/flowrpotdevs-cinematics/README.md) to the named marker and duration in `action.json`. Keep the camera, actor and cues on one clock. Verify the exit, repeat, skip and reduced-motion path in your project.
 
-The model skill's viewer place plays only the reveal and idle; it has no Motor6D rig. The animation
-skill does not ship a rig builder yet either, so Claude writes the Motor6D setup from `rig.json`
-following `skills/flowrpotdevs-animation/references/roblox.md`.
+The standalone viewer demonstrates built-in movement. You need a host controller to play exported animation and cinematic tracks. Test the target rig, camera and Luau controllers in your own place and on device.
 
 ## 4. Starting prompts
 
@@ -131,8 +95,7 @@ Animations I want: [for example "idle, walk, a happy hop when fed"]
 - Show anything that moves in both positions: wings folded and open, jaw shut and open.
 - Say the size in studs, or what it stands next to in your game, and which colours must match
   exactly and what glows.
-- No picture? Say so. Claude brainstorms a concept card with you, and that card becomes the
-  reference.
+- A written brief is enough. Ask for a concept card if you are still exploring.
 
 ### Plan the joints with the animation in mind
 
@@ -144,8 +107,7 @@ a brow part above it. Eyes painted into the face are never animated.
 
 ### Answer the brief
 
-- Weight, who triggers the move, and effects are always asked. Have an answer, even if it is
-  "none" for effects.
+- Give any fixed timings and identify parts that must stay still. For recipe motion include weight, trigger and desired effects, including “none”.
 - For a walk, know the speed and stride you want, or accept the defaults.
 - "I don't know" is a fine answer: Claude takes the default and marks it.
 - A link to a video of a similar move helps. Claude takes the beat timings from it.
@@ -156,11 +118,9 @@ Only an explicit yes moves either skill past a gate. Praise of one part is not a
 is wrong, say what to change; the plan or brief is redone and shown again for a new yes. Keep the
 approved plan so the next build repeats it.
 
-### One model at a time
+### Revise one feature
 
-Finish one model through the build and show it in Studio before starting the next. Then animate it
-one move at a time: one brief per move. Lessons from the first model go into the skills' rules and
-help every model after it.
+Name the change and keep earlier decisions fixed. Recheck the downstream work it affects. Moving a hinge can change clearance and framing. Changing the soundtrack alone should preserve both.
 
 ### What to check in Studio
 
