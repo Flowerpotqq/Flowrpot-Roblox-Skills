@@ -14,20 +14,21 @@ Install only the stages you want. The examples use Claude Code. Codex users can 
 | [flowrpotdevs-model](skills/flowrpotdevs-model/) | Text, a reference picture or a part spec |
 | [flowrpotdevs-animation](skills/flowrpotdevs-animation/) | An existing rig and requested motion |
 | [flowrpotdevs-cinematics](skills/flowrpotdevs-cinematics/) | A storyboard idea, approved model or timed clip |
+| [flowrpotdevs-ui](skills/flowrpotdevs-ui/) | A screenshot or description, the player action and the smallest target screen |
 
 ## 2. Requirements
 
 | Tool | Needed by | For | Notes |
 |---|---|---|---|
-| Python 3.10+ | all three | Python scripts | |
+| Python 3.10+ | all four | Python scripts | |
 | `numpy` | model and animation | everything in the model skill; motion compilation and walk measurements in the animation skill | `pip install numpy` |
-| `Pillow` | model | everything | `pip install pillow` |
+| `Pillow` | model and UI | model tools and the optional UI reference inspector | `pip install pillow` |
 | `scipy` | model | the voxel look | `pip install scipy` |
 | Blender 4.2 or newer | model and animation | renders, plans and the voxel look (model); clip keying and the handoff's binding check (animation) | model tested on 5.2; animation handoff tests run headless on 5.2.2 |
 | Rojo | model and animation, optional | building the model's viewer `.rbxl`; building a test place for animation | without it the model's Rojo project is still written |
 | StyLua | model, optional | formatting the generated Luau | |
 | Lune | animation, optional | running the BodyTrack spec (`lune run scripts/AliveKit/spec/BodyTrack.spec.luau`) | |
-| Roblox Studio | all three, optional | viewer and runtime checks | the animation Luau has not run in Studio yet |
+| Roblox Studio | all four, optional | viewer and runtime checks | the animation Luau has not run in Studio yet |
 
 `LOCAL.md` keys: the model skill reads `blender`, `rojo` and `stylua`; the animation skill reads
 `blender` and `rojo`. The model skill also finds tools from `--blender` and `--rojo`, the
@@ -35,6 +36,8 @@ Install only the stages you want. The examples use Claude Code. Codex users can 
 folders.
 
 The Cinematics timeline tool runs on Python 3.10+ with the standard library. The Luau module requires a host project. Storyboarding needs neither.
+
+For UI, start with a screenshot or a written brief. The inspector is optional and reads local files. To compare designs, keep the same inventory items and viewport across versions. Try [the shop walkthrough](skills/flowrpotdevs-ui/references/shop.md) for preview, purchase and return behavior.
 
 ## 3. Connect the stages
 
@@ -164,3 +167,4 @@ Name the change and keep earlier decisions fixed. Recheck the downstream work it
   [HOW-IT-WORKS.md](skills/flowrpotdevs-animation/HOW-IT-WORKS.md),
   [SKILL.md](skills/flowrpotdevs-animation/SKILL.md), and what is built and what is not in the
   table at the end of `SKILL.md`.
+- [UI prompts and setup](skills/flowrpotdevs-ui/README.md), [screen studies](skills/flowrpotdevs-ui/references/screens.md) and [sprite and nine-slice measurements](skills/flowrpotdevs-ui/references/ui-packs.md).
