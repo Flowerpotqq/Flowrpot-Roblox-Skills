@@ -1,6 +1,6 @@
 ---
 name: flowrpotdevs-ui
-description: "Design, implement or critique Roblox in-game interfaces from a reference image or written brief. Use for HUDs, menus, inventory, shops, prompts, responsive layouts and UI kits, including Luau or Rojo integration."
+description: "Design, animate, implement or critique Roblox in-game interfaces from a screenshot, motion reference or written brief. Use for HUDs, shops, menus, sliding panels, page transitions, button feedback, reduced motion and responsive UI kits, including Luau and Rojo integration."
 ---
 
 # Roblox UI
@@ -23,6 +23,14 @@ If the creator wants options, compare the same data, selection and viewport in e
 3. Build the hardest representative state first, with real icons, a plausible long label and the live background. Use a reusable panel, button and selected item to establish the visual language. Keep labels editable. Separate art, readable content, focus ring and hit area. Check the first version against the reference at equal display size before extending the set.
 4. Cover the states the task actually needs. For example, distinguish locked from unaffordable and owned from equipped. Show why an unavailable choice is blocked. Provide a way back from previews, pending requests and errors. Preserve selection by stable identity, even if rows move. Let the server confirm rewards and purchases.
 5. For Roblox implementation, use the project's existing UI stack. Respect screen insets, core controls and scrolling bounds. Anchor groups to their intended edges, let content drive lists, constrain scaling and reflow crowded layouts. Keep decorative images out of the input path. Route touch, mouse and controller activation through the same action, with visible focus, sensible neighbor order and Back behavior. Release listeners and restore input on close, interruption or respawn.
+
+## Direct the motion
+
+For an animated UI, read [the motion guide](references/motion.md). If a video is supplied, compare the trigger, direction, distance, acceleration, overlaps and resting frame. With a still or a description, preserve the approved resting design and treat timing as a proposal. Keep the control that initiated navigation steady. Slide the smallest group that explains what changed. Give Back a predictable reverse path.
+
+Use the existing motion controller when one owns the target. For a free wrapper without one, adapt [Slide.luau](assets/Slide.luau). Commit selection and action state independently of animation. Test reversing a transition, repeated input, focus after settling, closing during work and changing Reduce Motion while a panel moves. Show moving work at normal speed, with a replay or short clip when useful. Identify the runtime used for the preview.
+
+For [side entrances, shelves and scrolling](references/motion.md#side-entrances-shelves-and-scrolling), assign each menu an entry edge and give each gesture one owner. Let the native list handle wheel, thumb and touch. Ease explicit jumps to a selected item and yield to the player immediately. Check intermediate positions in Play, including a burst of wheel input and a mid-slide reversal.
 
 ## Prove the match
 

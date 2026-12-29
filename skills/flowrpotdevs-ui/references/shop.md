@@ -27,6 +27,10 @@ For wide screens, fit the preview and purchase area alongside the shelf. Calcula
 | Receive a reply | Confirmed inventory and balance, or an actionable error | A late reply cannot overwrite a different selection or reopen the shop. |
 | Lose an item during refresh | Nearest valid focus or a useful empty state | Back and Close remain usable. |
 
+## Animate the shelf
+
+Keep the price, arrows and header anchored. Slide the shelf one width inside a clip. Reverse on Previous, including when wrapping from the first page to the last. Use the [motion guide](motion.md) for timing, immediate reduced-motion changes and rapid reversal tests.
+
 ## Carry the look to other screens
 
 Extract the rim, well, spacing, label sizes, icons and focus treatment into existing shared components. Inventory can reuse the shelf and replace Buy with Equip when appropriate. A gameplay HUD may only need the small meter and typography. Keep the playfield clear.

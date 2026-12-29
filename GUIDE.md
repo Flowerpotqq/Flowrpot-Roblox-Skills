@@ -14,7 +14,7 @@ Install only the stages you want. The examples use Claude Code. Codex users can 
 | [flowrpotdevs-model](skills/flowrpotdevs-model/) | Text, a reference picture or a part spec |
 | [flowrpotdevs-animation](skills/flowrpotdevs-animation/) | An existing rig and requested motion |
 | [flowrpotdevs-cinematics](skills/flowrpotdevs-cinematics/) | A storyboard idea, approved model or timed clip |
-| [flowrpotdevs-ui](skills/flowrpotdevs-ui/) | A screenshot or description, the player action and the smallest target screen |
+| [flowrpotdevs-ui](skills/flowrpotdevs-ui/) | A screenshot, clip or description, the player action and the smallest target screen |
 
 ## 2. Requirements
 
@@ -38,6 +38,8 @@ folders.
 The Cinematics timeline tool runs on Python 3.10+ with the standard library. The Luau module requires a host project. Storyboarding needs neither.
 
 For UI, start with a screenshot or a written brief. The inspector is optional and reads local files. To compare designs, keep the same inventory items and viewport across versions. Try [the shop walkthrough](skills/flowrpotdevs-ui/references/shop.md) for preview, purchase and return behavior.
+
+For animated menus, follow the [motion guide](skills/flowrpotdevs-ui/references/motion.md). The optional [Slide module](skills/flowrpotdevs-ui/assets/Slide.luau) runs on the Roblox client. From the repository root, `lune run tests/slide.luau` checks its lifecycle with simulated signals. Verify rendering, input and focus in Studio.
 
 ## 3. Connect the stages
 

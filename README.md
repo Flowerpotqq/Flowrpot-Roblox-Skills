@@ -7,7 +7,7 @@ Build a Roblox model, animate its joints and direct a reveal around the moment i
 | [Model 1.4](skills/flowrpotdevs-model/) | Shape, scale, palette, smooth parts, molded studs, painted voxels, joints and approval views | [Model .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/model-v1.4/flowrpotdevs-model-1.4.skill) |
 | [Animation 1.4](skills/flowrpotdevs-animation/) | Character gestures, walks, loops, frame-accurate hinge motion, holds and contact markers | [Animation .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/animation-v1.4/flowrpotdevs-animation-1.4.skill) |
 | [Cinematics 1.0](skills/flowrpotdevs-cinematics/) | Grand reveals, quiet showcases, camera paths, staged effects, repeat timing and exits | [Cinematics .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/cinematics-v1.0/flowrpotdevs-cinematics-1.0.skill) |
-| [UI 1.0](skills/flowrpotdevs-ui/) | HUDs, shops, inventories, responsive layouts and interaction states from a screenshot or brief | [UI .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/ui-v1.0/flowrpotdevs-ui-1.0.skill) |
+| [UI 1.1](skills/flowrpotdevs-ui/) | HUDs, shops, responsive layouts, sliding panels and reduced motion from a reference or brief | [UI .skill](https://github.com/Flowerpotqq/Flowrpot-Roblox-Skills/releases/download/ui-v1.1/flowrpotdevs-ui-1.1.skill) |
 
 ## Try a model, animation and reveal
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Flowrpot Roblox UI"
-  short_description: "Design playable Roblox UI from an image or brief"
-  default_prompt: "Use $flowrpotdevs-ui to turn my screenshot or description into a responsive Roblox interface and check the key states."
+  short_description: "Design and animate Roblox UI from an image or brief"
+  default_prompt: "Use $flowrpotdevs-ui to turn my reference or brief into responsive Roblox UI. Check controls, sliding transitions and reduced motion where appropriate."
